@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DISCIPLINE // CORE — Система Продуктивности, Работы и Капитала</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#050507',
+                        graphite: '#0D0F12',
+                        graphiteHover: '#13161B',
+                        line: '#1E2229',
+                        limeAccent: '#B4FF39',
+                        cyanAccent: '#00E5FF',
+                        crimsonAccent: '#FF3B5C',
+                        amberAccent: '#FFB020',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050507;
+            color: #E5E7EB;
+            font-family: 'Inter', sans-serif;
+            background-image: 
+                linear-gradient(to right, rgba(30, 34, 41, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 34, 41, 0.25) 1px, transparent 1px);
+            background-size: 48px 48px;
+            overflow-x: hidden;
+        }
+
+        .ind-card {
+            background-color: #0D0F12;
+            border: 1px solid #1E2229;
+            border-radius: 0.75rem;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .ind-card:hover {
+            border-color: #2D333F;
+        }
+
+        .ind-input {
+            background-color: #050507;
+            border: 1px solid #1E2229;
+            color: #F3F4F6;
+            border-radius: 0.5rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .ind-input:focus {
+            outline: none;
+            border-color: #B4FF39;
+        }
+
+        .lime-glow {
+            box-shadow: 0 0 12px rgba(180, 255, 57, 0.22);
+        }
+
+        .cyan-glow {
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.22);
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050507;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E2229;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #323946;
+        }
+
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.45s linear;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* Убираем стрелки у number input */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#B4FF39]/25 selection:text-[#B4FF39]">
+
+    <!-- Уведомления (Тосты) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Модальное окно -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="ind-card max-w-md w-full p-6 border-[#2D333F]">
+            <div class="flex items-center gap-2.5 mb-2">
+                <span class="w-2 h-2 rounded-full bg-[#B4FF39]"></span>
+                <h3 id="modal-title" class="text-base font-bold uppercase tracking-wider text-white">Подтверждение</h3>
+            </div>
+            <p id="modal-desc" class="text-xs text-gray-400 leading-relaxed mb-4">Вы уверены?</p>
+            <div id="modal-extra" class="mb-5 hidden"></div>
+            <div class="flex justify-end gap-2.5">
+                <button id="modal-cancel" class="px-4 py-2 rounded-lg bg-[#161920] hover:bg-[#1E2229] border border-[#1E2229] text-gray-300 text-xs font-semibold uppercase tracking-wider transition">
+                    Отмена
+                </button>
+                <button id="modal-confirm" class="px-4 py-2 rounded-lg bg-[#FF3B5C] hover:bg-[#e02d4c] text-white text-xs font-semibold uppercase tracking-wider transition">
+                    Подтвердить
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ СТАТУСА СИСТЕМЫ -->
+    <header class="sticky top-0 z-30 bg-[#050507]/95 backdrop-blur-md border-b border-[#1E2229]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                
+                <!-- Левый блок: Идентификатор, Уровень и Ранг -->
+                <div class="flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-lg bg-[#0D0F12] border border-[#B4FF39]/60 flex flex-col items-center justify-center lime-glow shrink-0">
+                            <span class="text-[9px] font-mono uppercase tracking-widest text-[#B4FF39] leading-none">LVL</span>
+                            <span id="ui-level" class="text-lg font-bold text-white font-mono leading-tight">1</span>
+                        </div>
+                        
+                        <div>
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <span class="text-sm sm:text-base font-extrabold tracking-wider uppercase text-white">
+                                    DISCIPLINE <span class="text-[#B4FF39]">//</span> CORE
+                                </span>
+                                <span id="ui-rank" class="px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider rounded bg-[#B4FF39]/10 text-[#B4FF39] border border-[#B4FF39]/30">
+                                    Новичок
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-3 mt-1 text-[11px] font-mono text-gray-500">
+                                <span>SYS: <span class="text-[#00E5FF]">ONLINE</span></span>
+                                <span>•</span>
+                                <span>СЕРИЯ: <span id="ui-streak-header" class="text-white font-semibold">1 ДН.</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Мобильные кнопки управления -->
+                    <div class="flex items-center gap-2 lg:hidden">
+                        <button id="btn-sound-mobile" onclick="toggleSound()" class="p-2.5 rounded-lg bg-[#0D0F12] border border-[#1E2229] text-gray-300 hover:border-[#00E5FF] transition"></button>
+                        <button onclick="openBackupModal()" class="p-2.5 rounded-lg bg-[#0D0F12] border border-[#1E2229] text-gray-300 hover:border-[#B4FF39] transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Центр: Шкала опыта XP -->
+                <div class="flex-1 max-w-xl w-full">
+                    <div class="flex justify-between items-center text-[11px] font-mono mb-1.5">
+                        <span class="text-gray-400 uppercase tracking-wider">Опыт системы (XP)</span>
+                        <span class="text-[#B4FF39] font-semibold">
+                            <span id="ui-xp-current">0</span> / <span id="ui-xp-next">100</span> XP
+                        </span>
+                    </div>
+                    <div class="w-full h-2 bg-[#0D0F12] rounded-sm overflow-hidden border border-[#1E2229]">
+                        <div id="ui-xp-bar" class="h-full bg-gradient-to-r from-[#00E5FF] to-[#B4FF39] transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Правый блок: Утилиты (Desktop) -->
+                <div class="hidden lg:flex items-center gap-2.5">
+                    <button id="btn-sound-desktop" onclick="toggleSound()" title="Звуковая индикация" class="p-2.5 rounded-lg bg-[#0D0F12] border border-[#1E2229] text-gray-300 hover:border-[#00E5FF] transition"></button>
+                    <button onclick="openBackupModal()" title="Резервное копирование и сброс" class="px-3 py-2 rounded-lg bg-[#0D0F12] border border-[#1E2229] hover:border-[#B4FF39] text-gray-300 hover:text-white text-xs font-mono flex items-center gap-2 transition">
+                        <svg class="w-4 h-4 text-[#B4FF39]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                        </svg>
+                        <span>ДАННЫЕ</span>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- НАВИГАЦИОННАЯ ПАНЕЛЬ ВКЛАДОК -->
+            <nav class="flex items-center gap-1.5 sm:gap-2 mt-4 pt-3 border-t border-[#1E2229] overflow-x-auto no-scrollbar">
+                <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition shrink-0 bg-[#B4FF39]/15 text-[#B4FF39] border border-[#B4FF39]/40">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                    <span>Дашборд</span>
+                </button>
+
+                <button onclick="switchTab('work')" id="tab-btn-work" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition shrink-0 text-gray-400 hover:text-white border border-transparent">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    <span>Работа</span>
+                    <span id="badge-work-count" class="px-1.5 py-0.2 rounded bg-[#1E2229] text-[10px] font-mono text-gray-300">0</span>
+                </button>
+
+                <button onclick="switchTab('finance')" id="tab-btn-finance" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition shrink-0 text-gray-400 hover:text-white border border-transparent">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Финансы</span>
+                </button>
+
+                <button onclick="switchTab('motivation')" id="tab-btn-motivation" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition shrink-0 text-gray-400 hover:text-white border border-transparent">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Мотивация</span>
+                    <span id="badge-motivation-count" class="px-1.5 py-0.2 rounded bg-[#1E2229] text-[10px] font-mono text-gray-300">2</span>
+                </button>
+
+                <button onclick="switchTab('detox')" id="tab-btn-detox" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition shrink-0 text-gray-400 hover:text-white border border-transparent">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                    <span>Детокс и Фокус</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕЙНЕР ВКЛАДОК -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- =================================================================== -->
+        <!-- ВКЛАДКА 1: ДАШБОРД (ОБЩАЯ СВОДКА И БЫСТРОЕ УПРАВЛЕНИЕ)              -->
+        <!-- =================================================================== -->
+        <div id="view-dashboard" class="tab-view space-y-6">
+            
+            <!-- 4 KPI Метрики -->
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="ind-card p-4">
+                    <div class="flex items-center justify-between text-gray-500 mb-2">
+                        <span class="text-[11px] font-mono uppercase tracking-wider">Рабочих задач закрыто</span>
+                        <svg class="w-4 h-4 text-[#B4FF39]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                        </svg>
+                    </div>
+                    <div id="kpi-work-done" class="text-2xl font-bold font-mono text-white">0</div>
+                </div>
+
+                <div class="ind-card p-4">
+                    <div class="flex items-center justify-between text-gray-500 mb-2">
+                        <span class="text-[11px] font-mono uppercase tracking-wider">Общий капитал</span>
+                        <svg class="w-4 h-4 text-[#00E5FF]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                    </div>
+                    <div id="kpi-capital" class="text-2xl font-bold font-mono text-[#00E5FF]">0 ₴</div>
+                </div>
+
+                <div class="ind-card p-4">
+                    <div class="flex items-center justify-between text-gray-500 mb-2">
+                        <span class="text-[11px] font-mono uppercase tracking-wider">Глубокий фокус</span>
+                        <svg class="w-4 h-4 text-[#B4FF39]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div class="text-2xl font-bold font-mono text-white"><span id="kpi-focus-mins">0</span> <span class="text-xs text-gray-500">МИН</span></div>
+                </div>
+
+                <div class="ind-card p-4">
+                    <div class="flex items-center justify-between text-gray-500 mb-2">
+                        <span class="text-[11px] font-mono uppercase tracking-wider">Побед над тягой</span>
+                        <svg class="w-4 h-4 text-[#00E5FF]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <div id="kpi-resisted" class="text-2xl font-bold font-mono text-white">0</div>
+                </div>
+            </section>
+
+            <!-- Основная сетка Дашборда (3 колонки) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Левая колонка: Сводка Работы + Ежедневная база (5 кол.) -->
+                <div class="lg:col-span-5 space-y-6">
+                    <!-- Компактная сводка Работы -->
+                    <div class="ind-card p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 bg-[#B4FF39]"></span>
+                                <h2 class="text-sm font-bold uppercase tracking-wider text-white">Приоритетная Работа</h2>
+                            </div>
+                            <button onclick="switchTab('work')" class="text-xs font-mono text-[#B4FF39] hover:underline">
+                                Все задачи →
+                            </button>
+                        </div>
+                        <div id="dash-work-preview" class="space-y-2.5">
+                            <!-- Генерируется JS -->
+                        </div>
+                    </div>
+
+                    <!-- Ежедневная База (Привычки) -->
+                    <div class="ind-card p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 bg-[#00E5FF]"></span>
+                                <h2 class="text-sm font-bold uppercase tracking-wider text-white">Ежедневный Протокол</h2>
+                            </div>
+                            <span class="text-[11px] font-mono text-gray-500">00:00 RESET</span>
+                        </div>
+                        <div id="dash-habits-list" class="space-y-2 mb-3">
+                            <!-- Генерируется JS -->
+                        </div>
+                        <form id="habit-form" class="flex gap-2">
+                            <input type="text" id="habit-input" placeholder="Добавить пункт протокола (+20 XP)..." class="ind-input flex-1 px-3 py-2 text-xs">
+                            <button type="submit" class="px-3 py-2 rounded-lg bg-[#161A22] hover:bg-[#1E2229] border border-[#1E2229] text-[#B4FF39] text-xs font-mono font-semibold transition">
+                                + ADD
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Центральная колонка: Главная Финансовая Цель + Анти-Дофамин Щит (4 кол.) -->
+                <div class="lg:col-span-4 space-y-6">
+                    <!-- Главная Финансовая Цель -->
+                    <div class="ind-card p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 bg-[#00E5FF]"></span>
+                                <h2 class="text-sm font-bold uppercase tracking-wider text-white">Финансовый Вектор</h2>
+                            </div>
+                            <button onclick="switchTab('finance')" class="text-xs font-mono text-[#00E5FF] hover:underline">
+                                Капитал →
+                            </button>
+                        </div>
+                        <div id="dash-finance-preview">
+                            <!-- Генерируется JS -->
+                        </div>
+                    </div>
+
+                    <!-- Мотивационный Импульс (Быстрый доступ к видео) -->
+                    <div class="ind-card p-5 border-[#B4FF39]/25">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 bg-[#B4FF39]"></span>
+                                <h2 class="text-sm font-bold uppercase tracking-wider text-white">Мотивационный Импульс</h2>
+                            </div>
+                            <button onclick="switchTab('motivation')" class="text-xs font-mono text-[#B4FF39] hover:underline">
+                                Все видео →
+                            </button>
+                        </div>
+                        <div id="dash-motivation-preview" class="space-y-2">
+                            <!-- Генерируется JS -->
+                        </div>
+                    </div>
+
+                    <!-- Компактный Анти-Дофамин Щит -->
+                    <div class="ind-card p-5 border-[#FF3B5C]/30">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-white">Детокс-Счётчик</span>
+                            <span class="px-2 py-0.5 text-[10px] font-mono uppercase bg-[#FF3B5C]/15 text-[#FF3B5C] border border-[#FF3B5C]/30 rounded">
+                                SHIELD ON
+                            </span>
+                        </div>
+                        <div class="bg-[#050507] border border-[#1E2229] rounded-lg p-3.5 text-center mb-3">
+                            <div class="text-[10px] font-mono uppercase text-gray-500 mb-1">Чистое время без дешёвого дофамина</div>
+                            <div id="dash-detox-timer" class="text-xl sm:text-2xl font-bold font-mono text-[#B4FF39] tracking-tight">
+                                00д 00ч 00м 00с
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="resistUrge()" class="py-2.5 px-3 rounded-lg bg-[#B4FF39]/15 hover:bg-[#B4FF39]/25 border border-[#B4FF39]/40 text-[#B4FF39] text-xs font-semibold transition">
+                                Устоял (+15 XP)
+                            </button>
+                            <button onclick="confirmSlip()" class="py-2.5 px-3 rounded-lg bg-[#FF3B5C]/10 hover:bg-[#FF3B5C]/20 border border-[#FF3B5C]/30 text-[#FF3B5C] text-xs font-semibold transition">
+                                Срыв (-30 XP)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Правая колонка: Мини-таймер фокуса + Журнал (3 кол.) -->
+                <div class="lg:col-span-3 space-y-6">
+                    <div class="ind-card p-5 text-center">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-white">Фокус-Сессия</span>
+                            <span class="text-[11px] font-mono text-[#00E5FF]">+2 XP/МИН</span>
+                        </div>
+                        <div class="bg-[#050507] border border-[#1E2229] rounded-lg py-4 px-2 mb-3">
+                            <div id="dash-focus-display" class="text-3xl font-bold font-mono text-white tracking-wider">25:00</div>
+                            <div id="dash-focus-status" class="text-[11px] font-mono text-gray-500 mt-1">ОЖИДАНИЕ ЗАПУСКА</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="toggleFocusTimer()" id="dash-btn-focus" class="flex-1 py-2 px-3 rounded-lg bg-[#00E5FF] hover:bg-[#00cce6] text-[#050507] font-bold text-xs uppercase tracking-wider transition">
+                                Старт
+                            </button>
+                            <button onclick="switchTab('detox')" class="px-3 py-2 rounded-lg bg-[#161920] border border-[#1E2229] text-gray-300 text-xs font-mono hover:border-[#00E5FF] transition">
+                                Настр.
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Лента событий -->
+                    <div class="ind-card p-5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Системный Лог</h3>
+                        <div id="dash-activity-log" class="space-y-2 max-h-60 overflow-y-auto pr-1 text-[11px]">
+                            <!-- Генерируется JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- ВКЛАДКА 2: РАБОТА (УПРАВЛЕНИЕ ЗАДАЧАМИ ПО ПРОЕКТАМ И ДЕЛУ)          -->
+        <!-- =================================================================== -->
+        <div id="view-work" class="tab-view hidden space-y-6">
+            
+            <!-- Верхняя панель прогресса рабочего дня -->
+            <div class="ind-card p-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-3">
+                    <div>
+                        <h2 class="text-base font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 bg-[#B4FF39]"></span>
+                            Рабочий Терминал // Оперативные Задачи
+                        </h2>
+                        <p class="text-xs text-gray-400 mt-0.5">Конкретные задачи по проектам, разработке, контенту и делам</p>
+                    </div>
+                    <div class="flex items-center gap-4 font-mono text-xs">
+                        <div class="bg-[#050507] px-3 py-1.5 rounded border border-[#1E2229]">
+                            ВЫПОЛНЕНО СЕГОДНЯ: <span id="work-today-done" class="text-[#B4FF39] font-bold">0</span>
+                        </div>
+                        <div class="bg-[#050507] px-3 py-1.5 rounded border border-[#1E2229]">
+                            ПРОГРЕСС ПУЛА: <span id="work-pool-pct" class="text-[#00E5FF] font-bold">0%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-full h-2 bg-[#050507] rounded-sm overflow-hidden border border-[#1E2229]">
+                    <div id="work-progress-bar" class="h-full bg-[#B4FF39] transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Форма постановки рабочей задачи (4 колонки) -->
+                <div class="lg:col-span-4 ind-card p-5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Новая Рабочая Задача</h3>
+                    <form id="work-form" class="space-y-3.5">
+                        <div>
+                            <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Суть задачи *</label>
+                            <input type="text" id="work-title" required placeholder="Например: Смонтировать ролик / Настроить сервер..." class="ind-input w-full px-3.5 py-2.5 text-xs">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Направление</label>
+                                <select id="work-project" class="ind-input w-full px-3 py-2 text-xs">
+                                    <option value="Код / Разработка">Код / Разработка</option>
+                                    <option value="Контент / Медиа">Контент / Медиа</option>
+                                    <option value="Монтаж / Дизайн">Монтаж / Дизайн</option>
+                                    <option value="Сервер / Инфра">Сервер / Инфра</option>
+                                    <option value="Бизнес / Общее">Бизнес / Общее</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Приоритет</label>
+                                <select id="work-priority" class="ind-input w-full px-3 py-2 text-xs">
+                                    <option value="low">Низкий (+30 XP)</option>
+                                    <option value="medium" selected>Средний (+50 XP)</option>
+                                    <option value="high">Высокий (+80 XP)</option>
+                                    <option value="urgent">Срочно (+120 XP)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Дедлайн / Время (необязательно)</label>
+                            <input type="text" id="work-deadline" placeholder="Например: Сегодня до 19:00 или 2 часа" class="ind-input w-full px-3.5 py-2 text-xs">
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-[#B4FF39] hover:bg-[#a3eb2d] text-[#050507] font-bold text-xs uppercase tracking-wider transition">
+                            + Поставить в работу
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Список и фильтры рабочих задач (8 колонок) -->
+                <div class="lg:col-span-8 ind-card p-5">
+                    <!-- Панель фильтров -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-[#1E2229]">
+                        <!-- Фильтр статуса -->
+                        <div class="flex bg-[#050507] p-1 rounded-lg border border-[#1E2229] text-xs font-mono">
+                            <button onclick="setWorkStatusFilter('active')" id="w-status-active" class="px-3 py-1 rounded bg-[#B4FF39]/15 text-[#B4FF39] font-semibold transition">
+                                В работе
+                            </button>
+                            <button onclick="setWorkStatusFilter('completed')" id="w-status-completed" class="px-3 py-1 rounded text-gray-400 hover:text-white transition">
+                                Выполненные
+                            </button>
+                            <button onclick="setWorkStatusFilter('all')" id="w-status-all" class="px-3 py-1 rounded text-gray-400 hover:text-white transition">
+                                Все
+                            </button>
+                        </div>
+
+                        <!-- Фильтр по проекту -->
+                        <select id="w-project-filter" onchange="renderWorkTasks()" class="ind-input px-3 py-1.5 text-xs font-mono">
+                            <option value="ALL">Направление: Все</option>
+                            <option value="Код / Разработка">Код / Разработка</option>
+                            <option value="Контент / Медиа">Контент / Медиа</option>
+                            <option value="Монтаж / Дизайн">Монтаж / Дизайн</option>
+                            <option value="Сервер / Инфра">Сервер / Инфра</option>
+                            <option value="Бизнес / Общее">Бизнес / Общее</option>
+                        </select>
+                    </div>
+
+                    <div id="work-tasks-list" class="space-y-2.5 max-h-[560px] overflow-y-auto pr-1">
+                        <!-- Генерируется JS -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- ВКЛАДКА 3: ФИНАНСЫ (КАПИТАЛ И ФИНАНСОВЫЕ ЦЕЛИ)                      -->
+        <!-- =================================================================== -->
+        <div id="view-finance" class="tab-view hidden space-y-6">
+            
+            <!-- Сводка капитала и выбор валюты -->
+            <div class="ind-card p-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-gray-400">Совокупный капитал в целях</span>
+                        <div class="flex items-baseline gap-3 mt-1">
+                            <span id="fin-total-saved" class="text-3xl sm:text-4xl font-extrabold font-mono text-[#00E5FF]">0 ₴</span>
+                            <span class="text-xs font-mono text-gray-400">из <span id="fin-total-target">0 ₴</span> (<span id="fin-total-pct" class="text-[#B4FF39]">0%</span>)</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono text-gray-400 uppercase">Валюта:</span>
+                        <div class="flex bg-[#050507] p-1 rounded-lg border border-[#1E2229] font-mono text-xs">
+                            <button onclick="setCurrency('₴')" id="curr-₴" class="curr-btn px-3 py-1 rounded bg-[#00E5FF]/20 text-[#00E5FF] font-bold">₴</button>
+                            <button onclick="setCurrency('$')" id="curr-$" class="curr-btn px-3 py-1 rounded text-gray-400 hover:text-white">$</button>
+                            <button onclick="setCurrency('€')" id="curr-€" class="curr-btn px-3 py-1 rounded text-gray-400 hover:text-white">€</button>
+                            <button onclick="setCurrency('₽')" id="curr-₽" class="curr-btn px-3 py-1 rounded text-gray-400 hover:text-white">₽</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Левая колонка: Создание фин. цели + История транзакций (4 кол.) -->
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="ind-card p-5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Новая Финансовая Цель</h3>
+                        <form id="finance-form" class="space-y-3">
+                            <div>
+                                <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Название цели *</label>
+                                <input type="text" id="fin-title" required placeholder="Например: Финансовая подушка / Новый ПК..." class="ind-input w-full px-3.5 py-2 text-xs">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Целевая сумма *</label>
+                                    <input type="number" id="fin-target" required min="1" step="any" placeholder="50000" class="ind-input w-full px-3.5 py-2 text-xs font-mono">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Уже накоплено</label>
+                                    <input type="number" id="fin-initial" min="0" step="any" placeholder="0" class="ind-input w-full px-3.5 py-2 text-xs font-mono">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-[#00E5FF] hover:bg-[#00cce6] text-[#050507] font-bold text-xs uppercase tracking-wider transition">
+                                + Создать цель
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- История финансовых операций -->
+                    <div class="ind-card p-5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">История Транзакций</h3>
+                        <div id="fin-transactions-list" class="space-y-2 max-h-72 overflow-y-auto pr-1 text-xs">
+                            <!-- Генерируется JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Правая колонка: Карточки финансовых целей (8 кол.) -->
+                <div class="lg:col-span-8">
+                    <div id="fin-goals-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Генерируется JS -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- ВКЛАДКА 4: МОТИВАЦИЯ (ОСОЗНАННЫЕ ВИДЕО-ЯКОРЯ И ЦИТАТЫ)              -->
+        <!-- =================================================================== -->
+        <div id="view-motivation" class="tab-view hidden space-y-6">
+            
+            <!-- Верхний баннер раздела -->
+            <div class="ind-card p-5 border-[#B4FF39]/30">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-base font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 bg-[#B4FF39]"></span>
+                            Мотивационный Арсенал // Осознанные Видео-Якоря
+                        </h2>
+                        <p class="text-xs text-gray-400 mt-1">
+                            Точечные видео для возврата в рабочий тонус. Без бесконечной ленты: посмотрел 1 ролик → зафиксировал инсайт → вернулся к задачам.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 font-mono text-xs shrink-0">
+                        <div class="bg-[#050507] px-3 py-1.5 rounded border border-[#1E2229]">
+                            ЗАРЯДОВ СЕГОДНЯ: <span id="mot-today-charges" class="text-[#B4FF39] font-bold">0</span>
+                        </div>
+                        <div class="bg-[#050507] px-3 py-1.5 rounded border border-[#1E2229]">
+                            БОНУС: <span class="text-[#00E5FF] font-bold">+10 XP / РОЛИК</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Левая колонка: Добавление нового ролика (4 кол.) -->
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="ind-card p-5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Добавить Мотивационный Ролик</h3>
+                        <form id="motivation-form" class="space-y-3.5">
+                            <div>
+                                <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Ссылка на видео (TikTok / YouTube) *</label>
+                                <input type="url" id="mot-url" required placeholder="https://vt.tiktok.com/..." class="ind-input w-full px-3.5 py-2 text-xs font-mono">
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Заголовок / Тег *</label>
+                                <input type="text" id="mot-title" required placeholder="Например: Мотивация #03 — Железный фокус" class="ind-input w-full px-3.5 py-2 text-xs">
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Ключевой вывод / Цитата</label>
+                                <textarea id="mot-note" rows="3" placeholder="Главная мысль из видео, которая возвращает в строй..." class="ind-input w-full px-3.5 py-2 text-xs"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-[#B4FF39] hover:bg-[#a3eb2d] text-[#050507] font-bold text-xs uppercase tracking-wider transition">
+                                + Сохранить в арсенал
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="ind-card p-5 bg-[#0D0F12]/70">
+                        <div class="text-[11px] font-mono uppercase text-[#00E5FF] mb-2">Протокол использования</div>
+                        <ul class="space-y-2 text-xs text-gray-400 leading-relaxed">
+                            <li class="flex items-start gap-2">
+                                <span class="text-[#B4FF39] font-mono">01.</span>
+                                <span>Используйте ролики только как стартер перед сложной работой, а не как замену действию.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-[#B4FF39] font-mono">02.</span>
+                                <span>Награда <strong>+10 XP</strong> начисляется 1 раз в сутки за каждый ролик, чтобы исключить фарм дешёвого дофамина.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-[#B4FF39] font-mono">03.</span>
+                                <span>Короткие ссылки <code class="text-gray-300">vt.tiktok.com</code> открываются напрямую в TikTok или через встроенный плеер при вводе полной ссылки с ID видео.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Правая колонка: Сетка мотивационных видео-карточек (8 кол.) -->
+                <div class="lg:col-span-8">
+                    <div id="motivation-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Генерируется JS -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- ВКЛАДКА 5: ДЕТОКС И ГЛУБОКИЙ ФОКУС                                 -->
+        <!-- =================================================================== -->
+        <div id="view-detox" class="tab-view hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Левая колонка: Анти-Дофамин Щит (7 кол.) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="ind-card p-6 border-[#FF3B5C]/30">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 class="text-base font-bold uppercase tracking-wider text-white">Анти-Дофамин Щит</h2>
+                                <p class="text-xs text-gray-400 mt-0.5">Блокировка дешёвых стимулов: короткие видео, скроллинг, импульсивные привычки</p>
+                            </div>
+                            <span class="px-2.5 py-1 text-[10px] font-mono font-bold uppercase bg-[#FF3B5C]/15 text-[#FF3B5C] border border-[#FF3B5C]/30 rounded">
+                                ACTIVE GUARD
+                            </span>
+                        </div>
+
+                        <div class="bg-[#050507] border border-[#1E2229] rounded-xl p-6 text-center mb-5">
+                            <div class="text-xs font-mono uppercase tracking-widest text-gray-500 mb-2">Время чистого сознания</div>
+                            <div id="full-detox-timer" class="text-3xl sm:text-4xl font-extrabold font-mono text-[#B4FF39] tracking-tight">
+                                00д 00ч 00м 00с
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                            <button onclick="resistUrge()" class="p-3.5 rounded-lg bg-[#B4FF39]/15 hover:bg-[#B4FF39]/25 border border-[#B4FF39]/40 text-[#B4FF39] transition text-center">
+                                <div class="text-sm font-bold uppercase tracking-wider">Устоял перед тягой</div>
+                                <div class="text-[11px] font-mono opacity-80 mt-0.5">+15 XP к дисциплине</div>
+                            </button>
+                            <button onclick="confirmSlip()" class="p-3.5 rounded-lg bg-[#FF3B5C]/10 hover:bg-[#FF3B5C]/20 border border-[#FF3B5C]/30 text-[#FF3B5C] transition text-center">
+                                <div class="text-sm font-bold uppercase tracking-wider">Зафиксировать срыв</div>
+                                <div class="text-[11px] font-mono opacity-80 mt-0.5">Сброс таймера и -30 XP</div>
+                            </button>
+                        </div>
+
+                        <!-- Список триггеров -->
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Контролируемые Триггеры</h3>
+                            <div id="triggers-list" class="space-y-2 mb-3">
+                                <!-- Генерируется JS -->
+                            </div>
+                            <form id="trigger-form" class="flex gap-2">
+                                <input type="text" id="trigger-input" placeholder="Добавить триггер (например: Бесцельный YouTube)..." class="ind-input flex-1 px-3.5 py-2 text-xs">
+                                <button type="submit" class="px-4 py-2 rounded-lg bg-[#161A22] hover:bg-[#1E2229] border border-[#1E2229] text-[#FF3B5C] text-xs font-mono font-semibold transition">
+                                    + ТРИГГЕР
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Правая колонка: Полноразмерный Таймер Фокуса + Ранги (5 кол.) -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="ind-card p-6 flex flex-col items-center text-center">
+                        <div class="w-full flex items-center justify-between mb-4">
+                            <h2 class="text-sm font-bold uppercase tracking-wider text-white">Режим Глубокой Работы</h2>
+                            <span class="text-xs font-mono text-[#00E5FF]">+2 XP / МИН</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 w-full bg-[#050507] p-1 rounded-lg border border-[#1E2229] mb-4">
+                            <button onclick="setFocusDuration(25)" id="preset-25" class="preset-btn py-1.5 rounded text-xs font-mono font-semibold bg-[#00E5FF]/20 text-[#00E5FF] transition">25 МИН</button>
+                            <button onclick="setFocusDuration(45)" id="preset-45" class="preset-btn py-1.5 rounded text-xs font-mono font-semibold text-gray-400 hover:text-white transition">45 МИН</button>
+                            <button onclick="setFocusDuration(60)" id="preset-60" class="preset-btn py-1.5 rounded text-xs font-mono font-semibold text-gray-400 hover:text-white transition">60 МИН</button>
+                        </div>
+
+                        <div class="flex items-center gap-2 w-full mb-5">
+                            <input type="number" id="custom-focus-mins" min="1" max="180" placeholder="Своё время (1-180 мин)" class="ind-input flex-1 px-3 py-2 text-xs font-mono">
+                            <button onclick="applyCustomFocus()" class="px-4 py-2 rounded-lg bg-[#161A22] hover:bg-[#1E2229] border border-[#1E2229] text-xs font-mono text-gray-200 transition">
+                                ПРИМЕНИТЬ
+                            </button>
+                        </div>
+
+                        <div class="relative w-48 h-48 flex items-center justify-center my-1">
+                            <svg class="w-48 h-48" viewBox="0 0 160 160">
+                                <circle cx="80" cy="80" r="70" stroke="#161920" stroke-width="7" fill="transparent" />
+                                <circle id="focus-ring" class="progress-ring__circle" cx="80" cy="80" r="70" 
+                                    stroke="#00E5FF" stroke-width="7" stroke-linecap="butt" fill="transparent"
+                                    stroke-dasharray="439.82" stroke-dashoffset="0" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="focus-timer-display" class="text-3xl font-bold font-mono text-white tracking-wider">25:00</span>
+                                <span id="focus-status-label" class="text-[10px] font-mono uppercase text-gray-500 mt-1">ГОТОВ К ЗАПУСКУ</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 w-full mt-5">
+                            <button id="btn-focus-toggle" onclick="toggleFocusTimer()" class="flex-1 py-2.5 px-4 rounded-lg bg-[#00E5FF] hover:bg-[#00cce6] text-[#050507] font-bold text-xs uppercase tracking-wider transition">
+                                <span id="text-focus-toggle">Запустить сессию</span>
+                            </button>
+                            <button onclick="resetFocusTimer()" title="Сброс" class="px-3.5 py-2.5 rounded-lg bg-[#050507] hover:bg-[#161920] border border-[#1E2229] text-gray-400 hover:text-white text-xs font-mono transition">
+                                СБРОС
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Иерархия рангов -->
+                    <div class="ind-card p-5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Иерархия Уровней</h3>
+                        <div id="ranks-ladder" class="space-y-1.5 text-xs font-mono">
+                            <!-- Генерируется JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        /**
+         * DISCIPLINE // CORE — Ядро системы продуктивности, работы и капитала
+         */
+        const STORAGE_KEY = 'discipline_core_os_v2';
+
+        const RANKS = [
+            { minLevel: 1, title: 'Новичок' },
+            { minLevel: 3, title: 'Оператор' },
+            { minLevel: 6, title: 'Практик Дисциплины' },
+            { minLevel: 10, title: 'Фокус-Инженер' },
+            { minLevel: 15, title: 'Железная Воля' },
+            { minLevel: 22, title: 'Архитектор Системы' }
+        ];
+
+        const PRIORITY_MAP = {
+            low: { label: 'НИЗКИЙ', xp: 30, badge: 'text-gray-400 border-[#2D333F] bg-[#14171D]' },
+            medium: { label: 'СРЕДНИЙ', xp: 50, badge: 'text-[#00E5FF] border-[#00E5FF]/30 bg-[#00E5FF]/10' },
+            high: { label: 'ВЫСОКИЙ', xp: 80, badge: 'text-[#FFB020] border-[#FFB020]/30 bg-[#FFB020]/10' },
+            urgent: { label: 'СРОЧНО', xp: 120, badge: 'text-[#FF3B5C] border-[#FF3B5C]/30 bg-[#FF3B5C]/10' }
+        };
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        const defaultState = {
+            xp: 0,
+            level: 1,
+            streak: 1,
+            lastActiveDate: getTodayStr(),
+            soundEnabled: true,
+            currency: '₴',
+            detoxStartTimestamp: Date.now(),
+            stats: {
+                workCompletedTotal: 0,
+                workCompletedToday: 0,
+                totalFocusMinutes: 0,
+                urgesResisted: 0,
+                slipsCount: 0
+            },
+            workTasks: [
+                {
+                    id: 'w-1',
+                    title: 'Составить план ключевых рабочих задач на неделю',
+                    project: 'Бизнес / Общее',
+                    priority: 'high',
+                    deadline: 'Сегодня',
+                    completed: false,
+                    createdAt: Date.now()
+                },
+                {
+                    id: 'w-2',
+                    title: 'Провести 1 сессию глубокой работы без отвлечений',
+                    project: 'Код / Разработка',
+                    priority: 'medium',
+                    deadline: '25 мин',
+                    completed: false,
+                    createdAt: Date.now()
+                }
+            ],
+            financialGoals: [
+                {
+                    id: 'f-1',
+                    title: 'Финансовая подушка безопасности',
+                    targetAmount: 100000,
+                    currentAmount: 15000,
+                    completed: false
+                },
+                {
+                    id: 'f-2',
+                    title: 'Апгрейд рабочего оборудования',
+                    targetAmount: 40000,
+                    currentAmount: 8000,
+                    completed: false
+                }
+            ],
+            financialTransactions: [
+                {
+                    id: 'tx-1',
+                    goalTitle: 'Финансовая подушка безопасности',
+                    amount: 15000,
+                    type: 'deposit',
+                    date: new Date().toLocaleDateString('ru-RU')
+                }
+            ],
+            motivationVideos: [
+                {
+                    id: 'mot-1',
+                    title: 'Мотивация #01 — Дисциплина и фокус',
+                    tag: 'DISCIPLINE // CORE',
+                    url: 'https://vt.tiktok.com/ZSpErfYvd/',
+                    note: 'Никто не придёт спасать. Либо ты берёшь контроль над каждым часом сегодня, либо остаёшься на прежнем уровне.',
+                    lastChargedDate: null,
+                    viewsCount: 0
+                },
+                {
+                    id: 'mot-2',
+                    title: 'Мотивация #02 — Путь к цели',
+                    tag: 'EXECUTION // MINDSET',
+                    url: 'https://vt.tiktok.com/ZSpEh82rJ/',
+                    note: 'Результат строится из скучных, повторяемых действий в тишине, когда нет настроения, но есть система.',
+                    lastChargedDate: null,
+                    viewsCount: 0
+                }
+            ],
+            dailyHabits: [
+                { id: 'h-1', text: 'Без смартфона первые 30 минут после пробуждения', xp: 25, completedDate: null },
+                { id: 'h-2', text: 'Минимум 2 часа сфокусированной работы по проектам', xp: 35, completedDate: null },
+                { id: 'h-3', text: 'Полный отказ от коротких видео (Shorts / Reels / TikTok)', xp: 30, completedDate: null },
+                { id: 'h-4', text: 'Тренировка или физическая разминка', xp: 20, completedDate: null }
+            ],
+            triggers: [
+                { id: 't-1', name: 'Короткие видео (Shorts / TikTok)', resisted: 0, slips: 0 },
+                { id: 't-2', name: 'Бесконечный скроллинг ленты', resisted: 0, slips: 0 },
+                { id: 't-3', name: 'Откладывание сложной рабочей задачи', resisted: 0, slips: 0 }
+            ],
+            activityLog: [
+                { id: 'a-1', text: 'Ядро DISCIPLINE // CORE запущено', xpDelta: 0, time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) }
+            ]
+        };
+
+        let state = loadState();
+        let activeTab = 'dashboard';
+        let workStatusFilter = 'active';
+
+        // Состояние таймера глубокой фокусировки
+        let focusDurationMins = 25;
+        let focusRemainingSecs = 25 * 60;
+        let focusInterval = null;
+        let isFocusRunning = false;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(defaultState));
+                const parsed = JSON.parse(raw);
+
+                // Гарантируем наличие мотивационных роликов при обновлении со старой версии
+                if (!Array.isArray(parsed.motivationVideos) || parsed.motivationVideos.length === 0) {
+                    parsed.motivationVideos = JSON.parse(JSON.stringify(defaultState.motivationVideos));
+                }
+
+                const today = getTodayStr();
+                if (parsed.lastActiveDate !== today) {
+                    const yesterday = new Date();
+                    yesterday.setDate(yesterday.getDate() - 1);
+                    const yesterdayStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+
+                    parsed.streak = (parsed.lastActiveDate === yesterdayStr) ? (parsed.streak || 0) + 1 : 1;
+                    parsed.lastActiveDate = today;
+                    if (parsed.stats) {
+                        parsed.stats.workCompletedToday = 0;
+                    }
+                }
+                return parsed;
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultState));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Ошибка сохранения:', e);
+            }
+        }
+
+        function getNextLevelXp(level) {
+            return Math.round(100 * Math.pow(1.25, level - 1));
+        }
+
+        function getRankTitle(level) {
+            let title = RANKS[0].title;
+            for (const r of RANKS) {
+                if (level >= r.minLevel) title = r.title;
+            }
+            return title;
+        }
+
+        function formatMoney(num) {
+            const val = Number(num) || 0;
+            return val.toLocaleString('ru-RU', { maximumFractionDigits: 0 }) + ' ' + state.currency;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Звуковые сигналы Web Audio API
+        function playTone(type = 'success') {
+            if (!state.soundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                const now = ctx.currentTime;
+
+                if (type === 'success') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                } else if (type === 'levelup') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.setValueAtTime(660, now + 0.12);
+                    osc.frequency.setValueAtTime(880, now + 0.24);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+                    osc.start(now);
+                    osc.stop(now + 0.48);
+                } else if (type === 'penalty') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(160, now);
+                    osc.frequency.linearRampToValueAtTime(100, now + 0.22);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                }
+            } catch (e) {}
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'border-[#B4FF39]/50 bg-[#0D0F12] text-[#B4FF39]',
+                info: 'border-[#00E5FF]/50 bg-[#0D0F12] text-[#00E5FF]',
+                danger: 'border-[#FF3B5C]/50 bg-[#0D0F12] text-[#FF3B5C]',
+                levelup: 'border-[#B4FF39] bg-[#13171D] text-white'
+            };
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-lg border shadow-2xl text-xs font-mono flex items-center gap-2.5 transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-current shrink-0"></span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function addXp(amount, reason) {
+            let leveledUp = false;
+            state.xp = Math.max(0, state.xp + amount);
+
+            let nextXp = getNextLevelXp(state.level);
+            while (state.xp >= nextXp) {
+                state.xp -= nextXp;
+                state.level += 1;
+                leveledUp = true;
+                nextXp = getNextLevelXp(state.level);
+            }
+
+            const timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            state.activityLog.unshift({
+                id: 'log-' + Date.now(),
+                text: reason,
+                xpDelta: amount,
+                time: timeStr
+            });
+            if (state.activityLog.length > 35) state.activityLog.pop();
+
+            saveState();
+            renderAll();
+
+            if (leveledUp) {
+                playTone('levelup');
+                showToast(`ПОВЫШЕНИЕ УРОВНЯ: LVL ${state.level} (${getRankTitle(state.level)})`, 'levelup');
+            } else if (amount > 0) {
+                playTone('success');
+            } else if (amount < 0) {
+                playTone('penalty');
+            }
+        }
+
+        // Переключение вкладок
+        function switchTab(tabName) {
+            activeTab = tabName;
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`view-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.tab-nav-btn').forEach(btn => {
+                btn.className = 'tab-nav-btn px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition shrink-0 text-gray-400 hover:text-white border border-transparent';
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            if (activeBtn) {
+                activeBtn.className = 'tab-nav-btn px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition shrink-0 bg-[#B4FF39]/15 text-[#B4FF39] border border-[#B4FF39]/40';
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            saveState();
+            renderSoundButtons();
+            showToast(state.soundEnabled ? 'Звук включён' : 'Звук отключён', 'info');
+        }
+
+        function renderSoundButtons() {
+            const onSvg = `<svg class="w-4 h-4 text-[#00E5FF]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>`;
+            const offSvg = `<svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" /></svg>`;
+            const m = document.getElementById('btn-sound-mobile');
+            const d = document.getElementById('btn-sound-desktop');
+            if (m) m.innerHTML = state.soundEnabled ? onSvg : offSvg;
+            if (d) d.innerHTML = state.soundEnabled ? onSvg : offSvg;
+        }
+
+        // ==================== РАЗДЕЛ: РАБОТА (WORK) ====================
+
+        document.getElementById('work-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const titleEl = document.getElementById('work-title');
+            const project = document.getElementById('work-project').value;
+            const priority = document.getElementById('work-priority').value;
+            const deadline = document.getElementById('work-deadline').value.trim();
+
+            const title = titleEl.value.trim();
+            if (!title) return;
+
+            state.workTasks.unshift({
+                id: 'w-' + Date.now(),
+                title,
+                project,
+                priority,
+                deadline,
+                completed: false,
+                createdAt: Date.now()
+            });
+
+            titleEl.value = '';
+            document.getElementById('work-deadline').value = '';
+            saveState();
+            renderAll();
+            showToast(`Задача добавлена в раздел «${project}»`, 'info');
+        });
+
+        function setWorkStatusFilter(status) {
+            workStatusFilter = status;
+            ['active', 'completed', 'all'].forEach(s => {
+                const btn = document.getElementById(`w-status-${s}`);
+                if (s === status) {
+                    btn.className = 'px-3 py-1 rounded bg-[#B4FF39]/15 text-[#B4FF39] font-semibold transition';
+                } else {
+                    btn.className = 'px-3 py-1 rounded text-gray-400 hover:text-white transition';
+                }
+            });
+            renderWorkTasks();
+        }
+
+        function completeWorkTask(id) {
+            const task = state.workTasks.find(t => t.id === id);
+            if (!task || task.completed) return;
+
+            task.completed = true;
+            task.completedAt = Date.now();
+            const reward = PRIORITY_MAP[task.priority]?.xp || 50;
+
+            state.stats.workCompletedTotal += 1;
+            state.stats.workCompletedToday += 1;
+
+            addXp(reward, `Работа выполнена: «${task.title}»`);
+            showToast(`Задача закрыта! +${reward} XP`, 'success');
+        }
+
+        function deleteWorkTask(id) {
+            state.workTasks = state.workTasks.filter(t => t.id !== id);
+            saveState();
+            renderAll();
+        }
+
+        function renderWorkTasks() {
+            const listEl = document.getElementById('work-tasks-list');
+            const projFilter = document.getElementById('w-project-filter').value;
+
+            // Обновление прогресс-бара рабочего пула
+            const totalTasks = state.workTasks.length;
+            const doneTasks = state.workTasks.filter(t => t.completed).length;
+            const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+
+            document.getElementById('work-today-done').textContent = state.stats.workCompletedToday;
+            document.getElementById('work-pool-pct').textContent = `${pct}%`;
+            document.getElementById('work-progress-bar').style.width = `${pct}%`;
+
+            // Фильтрация
+            const filtered = state.workTasks.filter(t => {
+                const statusMatch = workStatusFilter === 'all' ? true : (workStatusFilter === 'active' ? !t.completed : t.completed);
+                const projMatch = projFilter === 'ALL' ? true : t.project === projFilter;
+                return statusMatch && projMatch;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-10 px-4 border border-dashed border-[#1E2229] rounded-lg text-gray-500 text-xs font-mono">
+                        СПИСОК ЗАДАЧ ПУСТ. ДОБАВЬТЕ НОВУЮ РАБОЧУЮ ЗАДАЧУ СЛЕВА.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(task => {
+                const pInfo = PRIORITY_MAP[task.priority] || PRIORITY_MAP.medium;
+                return `
+                    <div class="flex items-start justify-between gap-3 p-3.5 rounded-lg bg-[#050507] border ${task.completed ? 'border-[#1E2229]/60 opacity-60' : 'border-[#1E2229] hover:border-[#2D333F]'} transition">
+                        <div class="flex items-start gap-3 flex-1 min-w-0">
+                            ${!task.completed ? `
+                                <button onclick="completeWorkTask('${task.id}')" title="Выполнить задачу" class="mt-0.5 w-5 h-5 rounded border border-[#B4FF39]/60 hover:bg-[#B4FF39]/20 flex items-center justify-center shrink-0 transition"></button>
+                            ` : `
+                                <div class="mt-0.5 w-5 h-5 rounded bg-[#B4FF39]/20 border border-[#B4FF39]/50 text-[#B4FF39] flex items-center justify-center shrink-0">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                                </div>
+                            `}
+                            <div class="min-w-0 flex-1">
+                                <div class="text-sm font-medium ${task.completed ? 'line-through text-gray-500' : 'text-gray-100'} break-words">
+                                    ${escapeHtml(task.title)}
+                                </div>
+                                <div class="flex items-center gap-2 mt-2 flex-wrap font-mono text-[10px]">
+                                    <span class="px-2 py-0.5 rounded bg-[#0D0F12] border border-[#1E2229] text-gray-300">
+                                        ${escapeHtml(task.project)}
+                                    </span>
+                                    <span class="px-2 py-0.5 rounded border ${pInfo.badge}">
+                                        ${pInfo.label} (+${pInfo.xp} XP)
+                                    </span>
+                                    ${task.deadline ? `
+                                        <span class="px-2 py-0.5 rounded bg-[#0D0F12] border border-[#1E2229] text-[#00E5FF]">
+                                            СРОК: ${escapeHtml(task.deadline)}
+                                        </span>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="deleteWorkTask('${task.id}')" title="Удалить" class="text-gray-600 hover:text-[#FF3B5C] p-1 transition shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== РАЗДЕЛ: ФИНАНСЫ (FINANCE) ====================
+
+        function setCurrency(curr) {
+            state.currency = curr;
+            saveState();
+            renderAll();
+        }
+
+        document.getElementById('finance-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const title = document.getElementById('fin-title').value.trim();
+            const targetAmount = parseFloat(document.getElementById('fin-target').value);
+            const initialAmount = parseFloat(document.getElementById('fin-initial').value) || 0;
+
+            if (!title || isNaN(targetAmount) || targetAmount <= 0) return;
+
+            const isAlreadyDone = initialAmount >= targetAmount;
+            state.financialGoals.unshift({
+                id: 'f-' + Date.now(),
+                title,
+                targetAmount,
+                currentAmount: initialAmount,
+                completed: isAlreadyDone
+            });
+
+            if (initialAmount > 0) {
+                state.financialTransactions.unshift({
+                    id: 'tx-' + Date.now(),
+                    goalTitle: title,
+                    amount: initialAmount,
+                    type: 'deposit',
+                    date: new Date().toLocaleDateString('ru-RU')
+                });
+            }
+
+            document.getElementById('fin-title').value = '';
+            document.getElementById('fin-target').value = '';
+            document.getElementById('fin-initial').value = '';
+
+            saveState();
+            renderAll();
+            showToast(`Финансовая цель «${title}» создана`, 'info');
+        });
+
+        function adjustFinanceGoal(id, mode) {
+            const goal = state.financialGoals.find(g => g.id === id);
+            if (!goal) return;
+
+            const inputEl = document.getElementById(`fin-input-${id}`);
+            const amount = parseFloat(inputEl ? inputEl.value : 0);
+
+            if (!amount || amount <= 0) {
+                showToast('Введите корректную сумму', 'danger');
+                return;
+            }
+
+            if (mode === 'deposit') {
+                const wasCompleted = goal.completed;
+                goal.currentAmount += amount;
+                if (goal.currentAmount >= goal.targetAmount) {
+                    goal.completed = true;
+                }
+
+                state.financialTransactions.unshift({
+                    id: 'tx-' + Date.now(),
+                    goalTitle: goal.title,
+                    amount,
+                    type: 'deposit',
+                    date: new Date().toLocaleDateString('ru-RU')
+                });
+
+                if (!wasCompleted && goal.completed) {
+                    addXp(150, `Финансовая цель достигнута: «${goal.title}»!`);
+                    showToast(`Поздравляем! Цель «${goal.title}» закрыта (+150 XP)`, 'levelup');
+                } else {
+                    addXp(20, `Пополнение цели «${goal.title}» (+${formatMoney(amount)})`);
+                    showToast(`Баланс цели пополнен на ${formatMoney(amount)} (+20 XP)`, 'success');
+                }
+            } else if (mode === 'withdraw') {
+                goal.currentAmount = Math.max(0, goal.currentAmount - amount);
+                if (goal.currentAmount < goal.targetAmount) {
+                    goal.completed = false;
+                }
+
+                state.financialTransactions.unshift({
+                    id: 'tx-' + Date.now(),
+                    goalTitle: goal.title,
+                    amount,
+                    type: 'withdraw',
+                    date: new Date().toLocaleDateString('ru-RU')
+                });
+
+                saveState();
+                renderAll();
+                showToast(`Снято ${formatMoney(amount)} с цели «${goal.title}»`, 'danger');
+            }
+
+            if (inputEl) inputEl.value = '';
+        }
+
+        function deleteFinanceGoal(id) {
+            state.financialGoals = state.financialGoals.filter(g => g.id !== id);
+            saveState();
+            renderAll();
+        }
+
+        function renderFinance() {
+            // Активная кнопка валюты
+            ['₴', '$', '€', '₽'].forEach(c => {
+                const btn = document.getElementById(`curr-${c}`);
+                if (btn) {
+                    btn.className = c === state.currency
+                        ? 'curr-btn px-3 py-1 rounded bg-[#00E5FF]/20 text-[#00E5FF] font-bold'
+                        : 'curr-btn px-3 py-1 rounded text-gray-400 hover:text-white';
+                }
+            });
+
+            // Общие показатели капитала
+            const totalSaved = state.financialGoals.reduce((acc, g) => acc + (Number(g.currentAmount) || 0), 0);
+            const totalTarget = state.financialGoals.reduce((acc, g) => acc + (Number(g.targetAmount) || 0), 0);
+            const totalPct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
+
+            document.getElementById('fin-total-saved').textContent = formatMoney(totalSaved);
+            document.getElementById('fin-total-target').textContent = formatMoney(totalTarget);
+            document.getElementById('fin-total-pct').textContent = `${totalPct}%`;
+
+            // Сетка целей
+            const grid = document.getElementById('fin-goals-grid');
+            if (state.financialGoals.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 px-4 ind-card border-dashed text-gray-500 text-xs font-mono">
+                        ФИНАНСОВЫЕ ЦЕЛИ НЕ ЗАДАНЫ. СОЗДАЙТЕ ПЕРВУЮ ЦЕЛЬ НАКОПЛЕНИЙ.
+                    </div>
+                `;
+            } else {
+                grid.innerHTML = state.financialGoals.map(g => {
+                    const pct = g.targetAmount > 0 ? Math.min(100, Math.round((g.currentAmount / g.targetAmount) * 100)) : 0;
+                    const remaining = Math.max(0, g.targetAmount - g.currentAmount);
+
+                    return `
+                        <div class="ind-card p-5 flex flex-col justify-between ${g.completed ? 'border-[#B4FF39]/50' : ''}">
+                            <div>
+                                <div class="flex items-start justify-between gap-2 mb-3">
+                                    <div>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider ${g.completed ? 'text-[#B4FF39]' : 'text-[#00E5FF]'}">
+                                            ${g.completed ? 'ЦЕЛЬ ДОСТИГНУТА' : 'В ПРОЦЕССЕ НАКОПЛЕНИЯ'}
+                                        </span>
+                                        <h4 class="text-sm font-bold text-white mt-0.5">${escapeHtml(g.title)}</h4>
+                                    </div>
+                                    <button onclick="deleteFinanceGoal('${g.id}')" title="Удалить цель" class="text-gray-600 hover:text-[#FF3B5C] p-1">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                                    </button>
+                                </div>
+
+                                <div class="flex justify-between items-baseline font-mono text-xs mb-1.5">
+                                    <span class="text-white font-bold text-base">${formatMoney(g.currentAmount)}</span>
+                                    <span class="text-gray-400">/ ${formatMoney(g.targetAmount)}</span>
+                                </div>
+
+                                <div class="w-full h-2 bg-[#050507] rounded-sm overflow-hidden border border-[#1E2229] mb-2">
+                                    <div class="h-full ${g.completed ? 'bg-[#B4FF39]' : 'bg-[#00E5FF]'} transition-all duration-500" style="width: ${pct}%"></div>
+                                </div>
+
+                                <div class="flex justify-between text-[11px] font-mono text-gray-500 mb-4">
+                                    <span>ПРОГРЕСС: <strong class="text-gray-300">${pct}%</strong></span>
+                                    <span>ОСТАТОК: <strong class="text-gray-300">${formatMoney(remaining)}</strong></span>
+                                </div>
+                            </div>
+
+                            <!-- Быстрое пополнение / снятие -->
+                            <div class="pt-3 border-t border-[#1E2229] flex items-center gap-2">
+                                <input type="number" id="fin-input-${g.id}" min="1" step="any" placeholder="Сумма (${state.currency})" class="ind-input flex-1 px-3 py-1.5 text-xs font-mono">
+                                <button onclick="adjustFinanceGoal('${g.id}', 'deposit')" title="Пополнить (+20 XP)" class="px-3 py-1.5 rounded bg-[#B4FF39]/15 hover:bg-[#B4FF39]/25 border border-[#B4FF39]/40 text-[#B4FF39] text-xs font-mono font-bold transition">
+                                    + ВНЕСТИ
+                                </button>
+                                <button onclick="adjustFinanceGoal('${g.id}', 'withdraw')" title="Снять" class="px-2.5 py-1.5 rounded bg-[#FF3B5C]/10 hover:bg-[#FF3B5C]/20 border border-[#FF3B5C]/30 text-[#FF3B5C] text-xs font-mono font-bold transition">
+                                    -
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // История транзакций
+            const txList = document.getElementById('fin-transactions-list');
+            if (state.financialTransactions.length === 0) {
+                txList.innerHTML = `<div class="text-gray-500 font-mono text-[11px]">Операций пока нет</div>`;
+            } else {
+                txList.innerHTML = state.financialTransactions.slice(0, 20).map(tx => `
+                    <div class="flex items-center justify-between gap-2 py-1.5 border-b border-[#1E2229]/60 last:border-0">
+                        <div class="min-w-0">
+                            <div class="text-gray-200 truncate">${escapeHtml(tx.goalTitle)}</div>
+                            <div class="text-[10px] font-mono text-gray-500">${tx.date}</div>
+                        </div>
+                        <span class="font-mono font-semibold shrink-0 ${tx.type === 'deposit' ? 'text-[#B4FF39]' : 'text-[#FF3B5C]'}">
+                            ${tx.type === 'deposit' ? '+' : '-'}${formatMoney(tx.amount)}
+                        </span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ==================== РАЗДЕЛ: МОТИВАЦИЯ (MOTIVATION) ====================
+
+        function extractTikTokVideoId(url) {
+            if (!url) return null;
+            const match = String(url).match(/\/video\/(\d+)/);
+            return match ? match[1] : null;
+        }
+
+        document.getElementById('motivation-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const url = document.getElementById('mot-url').value.trim();
+            const title = document.getElementById('mot-title').value.trim();
+            const note = document.getElementById('mot-note').value.trim();
+
+            if (!url || !title) return;
+
+            state.motivationVideos.push({
+                id: 'mot-' + Date.now(),
+                title,
+                tag: 'CUSTOM // ANCHOR',
+                url,
+                note: note || 'Осознанный фокус и движение к цели.',
+                lastChargedDate: null,
+                viewsCount: 0
+            });
+
+            document.getElementById('mot-url').value = '';
+            document.getElementById('mot-title').value = '';
+            document.getElementById('mot-note').value = '';
+
+            saveState();
+            renderAll();
+            showToast('Мотивационный ролик добавлен в арсенал', 'info');
+        });
+
+        function chargeFromMotivation(id) {
+            const video = state.motivationVideos.find(v => v.id === id);
+            if (!video) return;
+
+            const today = getTodayStr();
+            video.viewsCount = (video.viewsCount || 0) + 1;
+
+            if (video.lastChargedDate === today) {
+                saveState();
+                renderMotivation();
+                showToast('Бонус +10 XP за этот ролик сегодня уже получен. Возвращайтесь к работе!', 'info');
+                return;
+            }
+
+            video.lastChargedDate = today;
+            addXp(10, `Мотивационный импульс: «${video.title}»`);
+            showToast('Заряд принят! +10 XP. Пора действовать!', 'success');
+        }
+
+        function openMotivationModalPreview(id) {
+            const video = state.motivationVideos.find(v => v.id === id);
+            if (!video) return;
+
+            const videoId = extractTikTokVideoId(video.url);
+            const embedBlock = videoId
+                ? `<div class="w-full aspect-[9/16] max-h-[380px] mx-auto bg-[#050507] rounded-lg overflow-hidden border border-[#1E2229] mb-3">
+                        <iframe src="https://www.tiktok.com/embed/v2/${videoId}" class="w-full h-full" frameborder="0" allow="autoplay; encrypted-media;" allowfullscreen></iframe>
+                   </div>`
+                : `<div class="p-4 rounded-lg bg-[#050507] border border-[#1E2229] mb-3 text-xs text-gray-300 space-y-2">
+                        <div class="flex items-center justify-between font-mono text-[11px] text-[#00E5FF]">
+                            <span>TIKTOK SHORT LINK</span>
+                            <span>EXTERNAL PLAYER</span>
+                        </div>
+                        <p class="text-gray-400 leading-relaxed">
+                            Короткие ссылки <code class="text-gray-200">vt.tiktok.com</code> блокируются TikTok внутри iframe. Откройте ролик напрямую в TikTok для просмотра без отвлечения на ленту рекомендаций.
+                        </p>
+                        <div class="pt-1">
+                            <a href="${escapeHtml(video.url)}" target="_blank" rel="noopener noreferrer" onclick="trackExternalOpen('${video.id}')" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#B4FF39] hover:bg-[#a3eb2d] text-[#050507] font-bold text-xs uppercase tracking-wider transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                                <span>Открыть ролик в TikTok</span>
+                            </a>
+                        </div>
+                   </div>`;
+
+            openModal({
+                title: video.title,
+                desc: video.note || 'Сфокусируйтесь на главном посыле ролика.',
+                extraHtml: `
+                    ${embedBlock}
+                    <div class="text-[11px] font-mono text-gray-500 break-all bg-[#050507] px-3 py-2 rounded border border-[#1E2229]">
+                        URL: ${escapeHtml(video.url)}
+                    </div>
+                `,
+                confirmText: video.lastChargedDate === getTodayStr() ? 'Закрыть' : 'Зарядился (+10 XP)',
+                confirmClass: 'bg-[#00E5FF] hover:bg-[#00cce6] text-[#050507]',
+                onConfirm: () => {
+                    if (video.lastChargedDate !== getTodayStr()) {
+                        chargeFromMotivation(video.id);
+                    }
+                }
+            });
+        }
+
+        function trackExternalOpen(id) {
+            const video = state.motivationVideos.find(v => v.id === id);
+            if (!video) return;
+            video.viewsCount = (video.viewsCount || 0) + 1;
+            saveState();
+            renderMotivation();
+        }
+
+        function editMotivationNote(id) {
+            const video = state.motivationVideos.find(v => v.id === id);
+            if (!video) return;
+
+            openModal({
+                title: 'Редактировать карточку мотивации',
+                desc: 'Обновите заголовок, заметку или вставьте полную ссылку TikTok с ID видео для встроенного плеера.',
+                extraHtml: `
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-[10px] font-mono uppercase text-gray-400 mb-1">Заголовок</label>
+                            <input type="text" id="edit-mot-title" value="${escapeHtml(video.title)}" class="ind-input w-full px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-mono uppercase text-gray-400 mb-1">Ссылка на видео</label>
+                            <input type="url" id="edit-mot-url" value="${escapeHtml(video.url)}" class="ind-input w-full px-3 py-2 text-xs font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-mono uppercase text-gray-400 mb-1">Ключевой вывод / Цитата</label>
+                            <textarea id="edit-mot-note" rows="3" class="ind-input w-full px-3 py-2 text-xs">${escapeHtml(video.note || '')}</textarea>
+                        </div>
+                    </div>
+                `,
+                confirmText: 'Сохранить',
+                confirmClass: 'bg-[#B4FF39] hover:bg-[#a3eb2d] text-[#050507]',
+                onConfirm: () => {
+                    const newTitle = document.getElementById('edit-mot-title').value.trim();
+                    const newUrl = document.getElementById('edit-mot-url').value.trim();
+                    const newNote = document.getElementById('edit-mot-note').value.trim();
+                    if (newTitle) video.title = newTitle;
+                    if (newUrl) video.url = newUrl;
+                    video.note = newNote;
+                    saveState();
+                    renderAll();
+                    showToast('Карточка мотивации обновлена', 'success');
+                }
+            });
+        }
+
+        function deleteMotivationVideo(id) {
+            state.motivationVideos = state.motivationVideos.filter(v => v.id !== id);
+            saveState();
+            renderAll();
+        }
+
+        function renderMotivation() {
+            const grid = document.getElementById('motivation-grid');
+            const today = getTodayStr();
+            const todayCharges = state.motivationVideos.filter(v => v.lastChargedDate === today).length;
+
+            const chargesEl = document.getElementById('mot-today-charges');
+            if (chargesEl) chargesEl.textContent = `${todayCharges} / ${state.motivationVideos.length}`;
+
+            if (!grid) return;
+
+            if (state.motivationVideos.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 px-4 ind-card border-dashed text-gray-500 text-xs font-mono">
+                        СПИСОК МОТИВАЦИОННЫХ РОЛИКОВ ПУСТ. ДОБАВЬТЕ ВИДЕО ЧЕРЕЗ ФОРМУ СЛЕВА.
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = state.motivationVideos.map((v, idx) => {
+                const chargedToday = v.lastChargedDate === today;
+                const videoId = extractTikTokVideoId(v.url);
+                const shortCode = v.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+                return `
+                    <div class="ind-card overflow-hidden flex flex-col justify-between ${chargedToday ? 'border-[#B4FF39]/45' : 'border-[#1E2229]'}">
+                        <div>
+                            <!-- Визуальная превью-панель ролика в индустриальном стиле -->
+                            <div class="relative bg-[#050507] border-b border-[#1E2229] p-5 overflow-hidden">
+                                <div class="flex items-center justify-between text-[10px] font-mono mb-4">
+                                    <span class="px-2 py-0.5 rounded bg-[#B4FF39]/10 text-[#B4FF39] border border-[#B4FF39]/30">
+                                        CLIP #0${idx + 1} • TIKTOK
+                                    </span>
+                                    <div class="flex items-center gap-1.5">
+                                        <button onclick="editMotivationNote('${v.id}')" title="Редактировать" class="p-1 text-gray-500 hover:text-[#00E5FF] transition">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                        </button>
+                                        <button onclick="deleteMotivationVideo('${v.id}')" title="Удалить" class="p-1 text-gray-500 hover:text-[#FF3B5C] transition">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                ${videoId ? `
+                                    <div class="w-full aspect-[9/16] max-h-72 mx-auto rounded-lg overflow-hidden border border-[#1E2229] mb-2">
+                                        <iframe src="https://www.tiktok.com/embed/v2/${videoId}" class="w-full h-full" frameborder="0" allow="encrypted-media;" allowfullscreen></iframe>
+                                    </div>
+                                ` : `
+                                    <div class="flex flex-col items-center justify-center py-5 text-center">
+                                        <button onclick="openMotivationModalPreview('${v.id}')" class="w-14 h-14 rounded-full bg-[#B4FF39]/15 hover:bg-[#B4FF39]/25 border border-[#B4FF39]/60 text-[#B4FF39] flex items-center justify-center lime-glow transition group mb-3">
+                                            <svg class="w-6 h-6 ml-0.5 group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+                                                <path d="M8 5v14l11-7z" />
+                                            </svg>
+                                        </button>
+                                        <span class="text-[11px] font-mono text-gray-400">${escapeHtml(shortCode)}</span>
+                                    </div>
+                                `}
+                            </div>
+
+                            <!-- Контент и личная заметка -->
+                            <div class="p-5">
+                                <h3 class="text-sm font-bold text-white mb-2">${escapeHtml(v.title)}</h3>
+                                <p class="text-xs text-gray-400 leading-relaxed bg-[#050507] border-l-2 border-[#00E5FF] pl-3 py-2 rounded-r">
+                                    ${escapeHtml(v.note || 'Фокус на дисциплине и результате.')}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Панель действий -->
+                        <div class="px-5 pb-5 pt-2 flex flex-col sm:flex-row gap-2">
+                            <a href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer" onclick="trackExternalOpen('${v.id}')" class="flex-1 py-2 px-3 rounded-lg bg-[#161A22] hover:bg-[#1E2229] border border-[#2D333F] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                <svg class="w-3.5 h-3.5 text-[#00E5FF]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                                <span>Открыть в TikTok</span>
+                            </a>
+
+                            <button onclick="chargeFromMotivation('${v.id}')" class="flex-1 py-2 px-3 rounded-lg text-xs font-mono font-bold transition ${chargedToday ? 'bg-[#050507] border border-[#B4FF39]/30 text-[#B4FF39]/80' : 'bg-[#B4FF39]/15 hover:bg-[#B4FF39]/25 border border-[#B4FF39]/50 text-[#B4FF39]'}">
+                                ${chargedToday ? 'ЗАРЯД ПОЛУЧЕН ✓' : 'ЗАРЯДИЛСЯ (+10 XP)'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== ЕЖЕДНЕВНЫЙ ПРОТОКОЛ (ПРИВЫЧКИ) ====================
+
+        document.getElementById('habit-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const input = document.getElementById('habit-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            state.dailyHabits.push({
+                id: 'h-' + Date.now(),
+                text,
+                xp: 20,
+                completedDate: null
+            });
+            input.value = '';
+            saveState();
+            renderDailyHabits();
+            showToast('Пункт ежедневного протокола добавлен', 'info');
+        });
+
+        function toggleDailyHabit(id) {
+            const habit = state.dailyHabits.find(h => h.id === id);
+            if (!habit) return;
+            const today = getTodayStr();
+            if (habit.completedDate === today) return;
+
+            habit.completedDate = today;
+            addXp(habit.xp, `Ежедневный протокол: «${habit.text}»`);
+            showToast(`Выполнено! +${habit.xp} XP`, 'success');
+        }
+
+        function deleteDailyHabit(id) {
+            state.dailyHabits = state.dailyHabits.filter(h => h.id !== id);
+            saveState();
+            renderDailyHabits();
+        }
+
+        function renderDailyHabits() {
+            const list = document.getElementById('dash-habits-list');
+            const today = getTodayStr();
+
+            list.innerHTML = state.dailyHabits.map(h => {
+                const done = h.completedDate === today;
+                return `
+                    <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-lg bg-[#050507] border ${done ? 'border-[#B4FF39]/30' : 'border-[#1E2229]'} transition">
+                        <button onclick="toggleDailyHabit('${h.id}')" class="flex items-center gap-2.5 flex-1 text-left min-w-0">
+                            <div class="w-4 h-4 rounded flex items-center justify-center shrink-0 ${done ? 'bg-[#B4FF39] text-[#050507]' : 'border border-gray-600 hover:border-[#B4FF39]'}">
+                                ${done ? `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>` : ''}
+                            </div>
+                            <span class="text-xs truncate ${done ? 'text-gray-500 line-through' : 'text-gray-200'}">${escapeHtml(h.text)}</span>
+                        </button>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-[10px] font-mono ${done ? 'text-[#B4FF39]' : 'text-gray-500'}">+${h.xp} XP</span>
+                            <button onclick="deleteDailyHabit('${h.id}')" class="text-gray-600 hover:text-[#FF3B5C]">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== ДЕТОКС И ТРИГГЕРЫ ====================
+
+        function updateDetoxClock() {
+            const diffMs = Math.max(0, Date.now() - state.detoxStartTimestamp);
+            const totalSecs = Math.floor(diffMs / 1000);
+            const days = Math.floor(totalSecs / 86400);
+            const hours = Math.floor((totalSecs % 86400) / 3600);
+            const mins = Math.floor((totalSecs % 3600) / 60);
+            const secs = totalSecs % 60;
+
+            const text = `${String(days).padStart(2, '0')}д ${String(hours).padStart(2, '0')}ч ${String(mins).padStart(2, '0')}м ${String(secs).padStart(2, '0')}с`;
+            const el1 = document.getElementById('dash-detox-timer');
+            const el2 = document.getElementById('full-detox-timer');
+            if (el1) el1.textContent = text;
+            if (el2) el2.textContent = text;
+        }
+
+        function resistUrge(triggerName = null) {
+            state.stats.urgesResisted += 1;
+            const msg = triggerName ? `Устоял перед триггером: «${triggerName}»` : 'Устоял перед дешёвым дофамином';
+            addXp(15, msg);
+            showToast('Контроль сохранён! +15 XP', 'success');
+        }
+
+        function confirmSlip(triggerId = null) {
+            const trigger = triggerId ? state.triggers.find(t => t.id === triggerId) : null;
+            openModal({
+                title: 'Фиксация срыва',
+                desc: 'Таймер чистого времени будет обнулён, а со счёта спишется 30 XP. Продолжить?',
+                confirmText: 'Подтвердить (-30 XP)',
+                confirmClass: 'bg-[#FF3B5C] hover:bg-[#e02d4c]',
+                onConfirm: () => {
+                    state.detoxStartTimestamp = Date.now();
+                    state.stats.slipsCount += 1;
+                    if (trigger) trigger.slips += 1;
+                    const msg = trigger ? `Срыв: «${trigger.name}»` : 'Срыв: дешёвый дофамин';
+                    addXp(-30, msg);
+                    updateDetoxClock();
+                    showToast('Таймер сброшен (-30 XP)', 'danger');
+                }
+            });
+        }
+
+        document.getElementById('trigger-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const input = document.getElementById('trigger-input');
+            const name = input.value.trim();
+            if (!name) return;
+
+            state.triggers.push({
+                id: 't-' + Date.now(),
+                name,
+                resisted: 0,
+                slips: 0
+            });
+            input.value = '';
+            saveState();
+            renderTriggers();
+        });
+
+        function handleTriggerResist(id) {
+            const t = state.triggers.find(item => item.id === id);
+            if (!t) return;
+            t.resisted += 1;
+            resistUrge(t.name);
+        }
+
+        function deleteTrigger(id) {
+            state.triggers = state.triggers.filter(t => t.id !== id);
+            saveState();
+            renderTriggers();
+        }
+
+        function renderTriggers() {
+            const list = document.getElementById('triggers-list');
+            list.innerHTML = state.triggers.map(t => `
+                <div class="p-3 rounded-lg bg-[#050507] border border-[#1E2229] flex items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-semibold text-gray-200 truncate">${escapeHtml(t.name)}</div>
+                        <div class="text-[10px] font-mono text-gray-500 mt-0.5">
+                            ПОБЕД: <span class="text-[#B4FF39]">${t.resisted}</span> • СРЫВОВ: <span class="text-[#FF3B5C]">${t.slips}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="handleTriggerResist('${t.id}')" class="px-2.5 py-1 rounded bg-[#B4FF39]/15 hover:bg-[#B4FF39]/25 text-[#B4FF39] text-[11px] font-mono font-semibold transition">
+                            +15 XP
+                        </button>
+                        <button onclick="confirmSlip('${t.id}')" class="px-2.5 py-1 rounded bg-[#FF3B5C]/15 hover:bg-[#FF3B5C]/25 text-[#FF3B5C] text-[11px] font-mono font-semibold transition">
+                            СРЫВ
+                        </button>
+                        <button onclick="deleteTrigger('${t.id}')" class="text-gray-600 hover:text-gray-400 p-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== ТАЙМЕР ГЛУБОКОГО ФОКУСА ====================
+
+        const RING_CIRCUMFERENCE = 2 * Math.PI * 70;
+
+        function setFocusDuration(mins) {
+            if (isFocusRunning) {
+                showToast('Сначала поставьте таймер на паузу', 'info');
+                return;
+            }
+            focusDurationMins = mins;
+            focusRemainingSecs = mins * 60;
+
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.className = 'preset-btn py-1.5 rounded text-xs font-mono font-semibold text-gray-400 hover:text-white transition';
+            });
+            const active = document.getElementById(`preset-${mins}`);
+            if (active) {
+                active.className = 'preset-btn py-1.5 rounded text-xs font-mono font-semibold bg-[#00E5FF]/20 text-[#00E5FF] transition';
+            }
+            updateFocusDisplay();
+        }
+
+        function applyCustomFocus() {
+            const input = document.getElementById('custom-focus-mins');
+            const val = parseInt(input.value, 10);
+            if (!val || val < 1 || val > 180) {
+                showToast('Укажите время от 1 до 180 минут', 'danger');
+                return;
+            }
+            setFocusDuration(val);
+            input.value = '';
+        }
+
+        function toggleFocusTimer() {
+            if (isFocusRunning) {
+                clearInterval(focusInterval);
+                isFocusRunning = false;
+                document.getElementById('text-focus-toggle').textContent = 'Продолжить';
+                document.getElementById('focus-status-label').textContent = 'ПАУЗА';
+                document.getElementById('dash-btn-focus').textContent = 'Продолжить';
+                document.getElementById('dash-focus-status').textContent = 'ПАУЗА';
+            } else {
+                isFocusRunning = true;
+                document.getElementById('text-focus-toggle').textContent = 'Пауза';
+                document.getElementById('focus-status-label').textContent = 'ИДЁТ ФОКУС-СЕССИЯ';
+                document.getElementById('dash-btn-focus').textContent = 'Пауза';
+                document.getElementById('dash-focus-status').textContent = 'В РАБОТЕ...';
+
+                focusInterval = setInterval(() => {
+                    focusRemainingSecs--;
+                    updateFocusDisplay();
+
+                    if (focusRemainingSecs <= 0) {
+                        clearInterval(focusInterval);
+                        isFocusRunning = false;
+                        completeFocusSession();
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetFocusTimer() {
+            clearInterval(focusInterval);
+            isFocusRunning = false;
+            focusRemainingSecs = focusDurationMins * 60;
+            document.getElementById('text-focus-toggle').textContent = 'Запустить сессию';
+            document.getElementById('focus-status-label').textContent = 'ГОТОВ К ЗАПУСКУ';
+            document.getElementById('dash-btn-focus').textContent = 'Старт';
+            document.getElementById('dash-focus-status').textContent = 'ОЖИДАНИЕ ЗАПУСКА';
+            updateFocusDisplay();
+        }
+
+        function completeFocusSession() {
+            const earnedXp = focusDurationMins * 2;
+            state.stats.totalFocusMinutes += focusDurationMins;
+            addXp(earnedXp, `Сессия глубокой фокусировки (${focusDurationMins} мин)`);
+            showToast(`Фокус-сессия завершена! +${earnedXp} XP`, 'success');
+            resetFocusTimer();
+        }
+
+        function updateFocusDisplay() {
+            const mins = Math.floor(focusRemainingSecs / 60);
+            const secs = focusRemainingSecs % 60;
+            const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            document.getElementById('focus-timer-display').textContent = timeStr;
+            document.getElementById('dash-focus-display').textContent = timeStr;
+
+            const totalSecs = focusDurationMins * 60;
+            const progress = totalSecs > 0 ? (totalSecs - focusRemainingSecs) / totalSecs : 0;
+            const ring = document.getElementById('focus-ring');
+            if (ring) ring.style.strokeDashoffset = RING_CIRCUMFERENCE * progress;
+        }
+
+        // ==================== РЕНДЕР ДАШБОРДА И МОДАЛЬНЫХ ОКОН ====================
+
+        function renderDashboardPreviews() {
+            // 1. Активные рабочие задачи на дашборде
+            const workPreview = document.getElementById('dash-work-preview');
+            const activeWork = state.workTasks.filter(t => !t.completed).slice(0, 4);
+
+            if (activeWork.length === 0) {
+                workPreview.innerHTML = `<div class="text-xs font-mono text-gray-500 py-3">Активных рабочих задач нет.</div>`;
+            } else {
+                workPreview.innerHTML = activeWork.map(t => {
+                    const pInfo = PRIORITY_MAP[t.priority] || PRIORITY_MAP.medium;
+                    return `
+                        <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-lg bg-[#050507] border border-[#1E2229]">
+                            <button onclick="completeWorkTask('${t.id}')" class="flex items-center gap-2.5 flex-1 text-left min-w-0">
+                                <span class="w-4 h-4 rounded border border-[#B4FF39]/60 hover:bg-[#B4FF39]/20 shrink-0"></span>
+                                <span class="text-xs text-gray-200 truncate">${escapeHtml(t.title)}</span>
+                            </button>
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded border shrink-0 ${pInfo.badge}">+${pInfo.xp} XP</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 2. Главная финансовая цель на дашборде
+            const finPreview = document.getElementById('dash-finance-preview');
+            const primaryGoal = state.financialGoals.find(g => !g.completed) || state.financialGoals[0];
+
+            if (!primaryGoal) {
+                finPreview.innerHTML = `<div class="text-xs font-mono text-gray-500 py-2">Финансовые цели не заданы.</div>`;
+            } else {
+                const pct = primaryGoal.targetAmount > 0 ? Math.min(100, Math.round((primaryGoal.currentAmount / primaryGoal.targetAmount) * 100)) : 0;
+                finPreview.innerHTML = `
+                    <div class="bg-[#050507] border border-[#1E2229] rounded-lg p-3.5">
+                        <div class="text-xs font-semibold text-white mb-1 truncate">${escapeHtml(primaryGoal.title)}</div>
+                        <div class="flex justify-between font-mono text-xs mb-1.5">
+                            <span class="text-[#00E5FF] font-bold">${formatMoney(primaryGoal.currentAmount)}</span>
+                            <span class="text-gray-500">${formatMoney(primaryGoal.targetAmount)} (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-[#0D0F12] rounded-sm overflow-hidden border border-[#1E2229]">
+                            <div class="h-full bg-[#00E5FF]" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 2.5 Виджет Мотивационного Импульса на дашборде
+            const motPreview = document.getElementById('dash-motivation-preview');
+            if (motPreview) {
+                const today = getTodayStr();
+                const clips = state.motivationVideos.slice(0, 3);
+                if (clips.length === 0) {
+                    motPreview.innerHTML = `<div class="text-xs font-mono text-gray-500 py-2">Ролики мотивации не добавлены.</div>`;
+                } else {
+                    motPreview.innerHTML = clips.map((v, idx) => {
+                        const charged = v.lastChargedDate === today;
+                        return `
+                            <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#050507] border border-[#1E2229] hover:border-[#2D333F] transition">
+                                <button onclick="openMotivationModalPreview('${v.id}')" class="flex items-center gap-2.5 flex-1 text-left min-w-0">
+                                    <span class="w-6 h-6 rounded bg-[#B4FF39]/15 border border-[#B4FF39]/40 text-[#B4FF39] flex items-center justify-center shrink-0">
+                                        <svg class="w-3 h-3 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-medium text-gray-200 truncate">${escapeHtml(v.title)}</div>
+                                        <div class="text-[10px] font-mono text-gray-500">CLIP #0${idx + 1} • ${charged ? 'ЗАРЯД ПОЛУЧЕН' : '+10 XP'}</div>
+                                    </div>
+                                </button>
+                                <a href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer" onclick="trackExternalOpen('${v.id}')" title="Открыть в TikTok" class="p-1.5 rounded bg-[#0D0F12] border border-[#1E2229] text-[#00E5FF] hover:border-[#00E5FF] transition shrink-0">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                                </a>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // 3. Лог событий
+            const logEl = document.getElementById('dash-activity-log');
+            logEl.innerHTML = state.activityLog.slice(0, 12).map(item => {
+                const badge = item.xpDelta > 0
+                    ? `<span class="text-[#B4FF39] font-mono">+${item.xpDelta} XP</span>`
+                    : item.xpDelta < 0
+                        ? `<span class="text-[#FF3B5C] font-mono">${item.xpDelta} XP</span>`
+                        : `<span class="text-gray-600 font-mono">SYS</span>`;
+                return `
+                    <div class="flex items-start justify-between gap-2 py-1.5 border-b border-[#1E2229]/60 last:border-0">
+                        <span class="text-gray-300 leading-snug"><span class="text-gray-500 font-mono mr-1">[${item.time}]</span>${escapeHtml(item.text)}</span>
+                        <span class="shrink-0">${badge}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderHeaderAndKpis() {
+            const nextXp = getNextLevelXp(state.level);
+            const pct = Math.min(100, Math.round((state.xp / nextXp) * 100));
+
+            document.getElementById('ui-level').textContent = state.level;
+            document.getElementById('ui-rank').textContent = getRankTitle(state.level);
+            document.getElementById('ui-xp-current').textContent = state.xp;
+            document.getElementById('ui-xp-next').textContent = nextXp;
+            document.getElementById('ui-xp-bar').style.width = `${pct}%`;
+            document.getElementById('ui-streak-header').textContent = `${state.streak} ДН.`;
+
+            const activeWorkCount = state.workTasks.filter(t => !t.completed).length;
+            document.getElementById('badge-work-count').textContent = activeWorkCount;
+
+            const motBadge = document.getElementById('badge-motivation-count');
+            if (motBadge) motBadge.textContent = state.motivationVideos.length;
+
+            const totalCapital = state.financialGoals.reduce((sum, g) => sum + (Number(g.currentAmount) || 0), 0);
+
+            document.getElementById('kpi-work-done').textContent = state.stats.workCompletedTotal;
+            document.getElementById('kpi-capital').textContent = formatMoney(totalCapital);
+            document.getElementById('kpi-focus-mins').textContent = state.stats.totalFocusMinutes;
+            document.getElementById('kpi-resisted').textContent = state.stats.urgesResisted;
+        }
+
+        function renderRanksLadder() {
+            const container = document.getElementById('ranks-ladder');
+            container.innerHTML = RANKS.map(r => {
+                const unlocked = state.level >= r.minLevel;
+                return `
+                    <div class="flex items-center justify-between py-1.5 px-3 rounded border ${unlocked ? 'bg-[#B4FF39]/10 border-[#B4FF39]/30 text-[#B4FF39]' : 'bg-[#050507] border-[#1E2229] text-gray-500'}">
+                        <span>${r.title}</span>
+                        <span>LVL ${r.minLevel}+</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openModal({ title, desc, extraHtml = '', confirmText = 'Подтвердить', confirmClass = 'bg-[#B4FF39] text-[#050507]', onConfirm }) {
+            const overlay = document.getElementById('modal-overlay');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-desc').textContent = desc;
+
+            const extra = document.getElementById('modal-extra');
+            if (extraHtml) {
+                extra.innerHTML = extraHtml;
+                extra.classList.remove('hidden');
+            } else {
+                extra.innerHTML = '';
+                extra.classList.add('hidden');
+            }
+
+            const btnConfirm = document.getElementById('modal-confirm');
+            btnConfirm.textContent = confirmText;
+            btnConfirm.className = `px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition ${confirmClass}`;
+
+            const close = () => {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+            };
+
+            document.getElementById('modal-cancel').onclick = close;
+            btnConfirm.onclick = () => {
+                if (onConfirm) onConfirm();
+                close();
+            };
+
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+
+        function openBackupModal() {
+            const jsonStr = JSON.stringify(state);
+            openModal({
+                title: 'Резервная копия и сброс ядра',
+                desc: 'Экспортируйте JSON-код для сохранения прогресса или вставьте сохранённую копию для восстановления.',
+                extraHtml: `
+                    <div class="space-y-3">
+                        <textarea id="backup-textarea" rows="3" class="ind-input w-full p-2.5 text-[11px] font-mono">${escapeHtml(jsonStr)}</textarea>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="copyBackupJson()" class="px-3 py-1.5 rounded bg-[#00E5FF]/15 border border-[#00E5FF]/40 text-[#00E5FF] text-xs font-mono">
+                                Копировать JSON
+                            </button>
+                            <button type="button" onclick="importBackupJson()" class="px-3 py-1.5 rounded bg-[#B4FF39]/15 border border-[#B4FF39]/40 text-[#B4FF39] text-xs font-mono">
+                                Восстановить
+                            </button>
+                        </div>
+                    </div>
+                `,
+                confirmText: 'Полный сброс',
+                confirmClass: 'bg-[#FF3B5C] hover:bg-[#e02d4c] text-white',
+                onConfirm: () => {
+                    localStorage.removeItem(STORAGE_KEY);
+                    state = JSON.parse(JSON.stringify(defaultState));
+                    saveState();
+                    renderAll();
+                    showToast('Система сброшена до заводских настроек', 'danger');
+                }
+            });
+        }
+
+        function copyBackupJson() {
+            const ta = document.getElementById('backup-textarea');
+            ta.select();
+            document.execCommand('copy');
+            showToast('JSON скопирован в буфер обмена', 'success');
+        }
+
+        function importBackupJson() {
+            try {
+                const parsed = JSON.parse(document.getElementById('backup-textarea').value.trim());
+                if (typeof parsed.level !== 'number' || typeof parsed.xp !== 'number') throw new Error();
+                state = parsed;
+                saveState();
+                renderAll();
+                document.getElementById('modal-overlay').classList.add('hidden');
+                document.getElementById('modal-overlay').classList.remove('flex');
+                showToast('Данные успешно импортированы', 'success');
+            } catch (e) {
+                showToast('Ошибка формата JSON', 'danger');
+            }
+        }
+
+        function renderAll() {
+            renderHeaderAndKpis();
+            renderSoundButtons();
+            renderWorkTasks();
+            renderFinance();
+            renderMotivation();
+            renderDailyHabits();
+            renderTriggers();
+            renderRanksLadder();
+            renderDashboardPreviews();
+        }
+
+        window.onload = function() {
+            renderAll();
+            updateDetoxClock();
+            updateFocusDisplay();
+            setInterval(updateDetoxClock, 1000);
+        };
+    </script>
+</body>
+</html>
